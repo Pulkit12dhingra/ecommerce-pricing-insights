@@ -47,11 +47,16 @@ def load_data() -> pd.DataFrame:
     }
     df = df.rename(columns=rename_map)
 
-    df["platform"] = df.get("platform", "Marketplace").fillna("Marketplace")
-    df["brand"] = df.get("brand", "Unknown Brand").fillna("Unknown Brand")
-    df["category"] = df.get("category", "Uncategorized").fillna("Uncategorized")
-    df["event_type"] = df.get("event_type", "view").fillna("view")
-    df["seller"] = df.get("seller", "Unknown Seller").fillna("Unknown Seller")
+    optional_defaults = {
+        "platform": "Marketplace",
+        "brand": "Unknown Brand",
+        "category": "Uncategorized",
+        "event_type": "view",
+        "seller": "Unknown Seller",
+    }
+    for column, default in optional_defaults.items():
+        values = df[column] if column in df.columns else pd.Series(default, index=df.index)
+        df[column] = values.fillna(default)
 
     if "price" not in df.columns:
         df["price"] = np.random.default_rng(42).uniform(5, 500, len(df))
